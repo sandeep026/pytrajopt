@@ -51,9 +51,11 @@ Subject to the event, dynamics and path constraints.
 
 Constraint can be a equality or inequality. Single sided constraints must be posed as follows:
 
-1. $g<=0$ - $-\inf<=g<=0$
-2. $g=0$ - $0<=g<=0$
-3. $g>=0$ - $0<=g<=inf$.
+| Condition | Interval / Bound Form |
+| --------- | --------------------- |
+| $g \le 0$ | $-\infty \le g \le 0$ |
+| $g = 0$   | $0 \le g \le 0$       |
+| $g \ge 0$ | $0 \le g \le \infty$  |
 
 `Ocp()` class expects the constraints to be in double bounded form.
 
@@ -104,7 +106,7 @@ $$(x_f, y_f) = (1000, 1)$$
 
 First, we transform the problem into our generic OCP conventions:
 
-1. **State vector:** $x = [x, y, v]$
+1. **State vector:** $x = [x, y, v]^{\text{T}}$
 2. **Control vector:** $u = [\theta]$
 3. **Time horizon:** $t_0 = 0$, $t_f$ is free (unknown)
 
@@ -112,8 +114,8 @@ Mapped OCP components:
 
 1. **Lagrange cost:** $L = 0$
 2. **Mayer cost:** $E = t_f$
-3. **Dynamics:** $f = [v \sin\theta,\; v \cos\theta,\; g \cos\theta]$
-4. **Event constraints:** $e = [x_0,\; y_0,\; v_0,\; x_f - 1000,\; y_f - 1]$ with $e_{\text{lb}} = e_{\text{ub}} = 0$
+3. **Dynamics:** $f = [v \sin\theta, v \cos\theta, g \cos\theta]^{\text{T}}$
+4. **Event constraints:** $e = [x_0-0, y_0-0, v_0-0, x_f - 1000, y_f - 1]^{\text{T}}$ with $e_{\text{lb}} = e_{\text{ub}} = [0,0,0,0,0]^{\text{T}}$
 
 Path constraints are not present for this problem.
 
