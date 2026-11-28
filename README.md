@@ -117,21 +117,28 @@ $$(y_f, z_f) = (1000, 1)$$
 
 First, we transform the problem into our generic OCP conventions:
 
-1. **State vector:** $x = [y, z, v]^{\text{T}}$
-2. **Control vector:** $u = [\theta]$
-3. **Time horizon:** $t_0 = 0$, $t_f$ is free (unknown)
+| Convention Item    | Definition                         |
+| ------------------ | ---------------------------------- |
+| **State vector**   | $x = [y, z, v]^{\text{T}}$         |
+| **Control vector** | $u = [\theta]$                     |
+| **Time horizon**   | $t_0 = 0$, $t_f$ is free (unknown) |
 
 Mapped OCP components:
 
-1. **Lagrange cost:** $L = 0$
-2. **Mayer cost:** $E = t_f$
-3. **Dynamics:** $f = [v \sin\theta, v \cos\theta, g \cos\theta]^{\text{T}}$
-4. **Event constraints:** $e = [y_0-0, z_0-0, v_0-0, y_f - 1000, z_f - 1]^{\text{T}}$ with $e_{\text{lb}} = e_{\text{ub}} = [0,0,0,0,0]^{\text{T}}$
+| OCP Component         | Definition                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Lagrange cost**     | $L = 0$                                                                                                                   |
+| **Mayer cost**        | $E = t_f$                                                                                                                 |
+| **Dynamics**          | $f = [v \sin\theta, v \cos\theta, g \cos\theta]^{\text{T}}$                                                               |
+| **Event constraints** | $e = [y_0-0, z_0-0, v_0-0, y_f - 1000, z_f - 1]^{\text{T}}$ with $e_{\text{lb}} = e_{\text{ub}} = [0,0,0,0,0]^{\text{T}}$ |
 
 Path constraints are not present for this problem and can be ignored.
 
-1. All bounds are constants (list of float/int)
-2.
+Once the OCP is realized in the above form, it can be modelled with the `Ocp()` class.
+
+1. bounds are constants (list of float/int)
+2. the OCP components are casadi Functions
+3. scaling to reduce ill-conditioning which otherwise prevents convergence
 
 ```python
     ocp_data = {}
@@ -176,6 +183,8 @@ Path constraints are not present for this problem and can be ignored.
     ocp_data["u_s"] = [1]
     ocp_data["e_s"] = state_scale + state_scale[0:2]
     ocp_data["h_s"] = None
+
+    #instantiate the Ocp object
     ocp = Ocp(**ocp_data)
 ```
 
