@@ -4,9 +4,9 @@
 
 ## PyTrajOpt
 
-**PyTrajOpt** (Python-based Trajectory Optimization) is a modern Python framework for solving complex optimal control problems (OCPs). Powered by CasADi for high-performance symbolic differentiation and Pydantic for strict runtime configuration validation, PyTrajOpt supports both single-phase and multiphase formulations via multiple shooting and direct collocation. It goes a step further by estimating state costates and performing rigorous feasibility checks to ensure the reliability of your generated solutions.
+**PyTrajOpt** (Python-based Trajectory Optimization) is a modern Python framework for solving complex optimal control problems (OCPs). Powered by CasADi for high-performance symbolic differentiation and Pydantic for strict runtime configuration validation, PyTrajOpt supports both single-phase and multiphase formulations via multiple shooting and direct collocation. It goes a step further by estimating state costates and performing rigorou feasibility checks to ensure the reliability of your generated solutions.
 
-The package is indexed on PyPI and can be installed using
+The package is indexed on PyPI and can be installed uing
 
 ```shell
 pip install pytrajopt
@@ -35,9 +35,9 @@ define the OCP via the `Ocp()` class.
 
 #### Variables
 
-1. $t_0,~t_f,~t$ - Initial time, final times and continuous time
-2. $x_0,~x_f,~x$ - Initial state, final state and continuous state
-3. $u$ -Continuous control input
+1. $t_0,~t_f,~t$ - Initial time, final times and continuou time
+2. $x_0,~x_f,~x$ - Initial state, final state and continuou state
+3. $u$ -Continuou control input
 
 #### Objective
 
@@ -49,7 +49,7 @@ $$
 
 Subject to the event, dynamics and path constraints.
 
-Constraint can be a equality or inequality. Single sided constraints must be posed as follows:
+Constraint can be a equality or inequality. Single sided constraints mut be posed as follows:
 
 | Condition | Interval / Bound Form |
 | --------- | --------------------- |
@@ -61,7 +61,8 @@ Constraint can be a equality or inequality. Single sided constraints must be pos
 
 #### Event constraint
 
-The constraints placed on the boundary variables $t_0~,t_f,~x_0,~x_f$.
+The constraints placed on the boundary variables $t_0~,t_f,~x_0,~x_f$. E.g. initial conditions, final conditions on state,
+mixed boundary conditions, positivity of final time etc.
 
 $$
 \boldsymbol{e}_{lb} \leq \boldsymbol{e}(t_{0}, t_{f},\boldsymbol{x}_{0}, \boldsymbol{x}_{f} ) \leq \boldsymbol{e}_{ub}
@@ -69,16 +70,26 @@ $$
 
 #### Dynamics constraint
 
-The evolution of the state and control defined by the dynamics of the system. Although a equality constraints,
-user is not required to specify any. Simply the RHS vector needs to be passed.
+The evolution of the state and control defined by the dynamics of the system.
 
 $$
 \dot{\boldsymbol{x}}=\boldsymbol{f}(t, \boldsymbol{x}(t), \boldsymbol{u}(t))
 $$
 
+Although an equality constraints, uer is not required to specify any.
+Simply the RHS vector needs to be passed.
+
+$$
+\dot{\boldsymbol{x}}-\boldsymbol{f}(t, \boldsymbol{x}(t), \boldsymbol{u}(t))=0
+$$
+
+$$
+0<=\dot{\boldsymbol{x}}-\boldsymbol{f}(t, \boldsymbol{x}(t), \boldsymbol{u}(t))<=0
+$$
+
 #### Path constraint
 
-Path constraints apply over the entire continuous domain $t$.
+Path constraints apply over the entire continuou domain $t$.
 
 $$
  \boldsymbol{h}_{lb} \leq \boldsymbol{h}(t, \boldsymbol{x}(t), \boldsymbol{u}(t)) \leq \boldsymbol{h}_{ub}
@@ -94,19 +105,19 @@ Consider the brachistochrone example given below where the minimum-time path is 
 
 $$\min t_f$$
 
-$$\dot{x} = v \sin\theta$$
+$$\dot{y} = v \sin\theta$$
 
-$$\dot{y} = v \cos\theta$$
+$$\dot{z} = v \cos\theta$$
 
 $$\dot{v} = g \cos\theta$$
 
-$$(t_0, x_0, y_0, v_0) = (0, 0, 0, 0)$$
+$$(t_0, y_0, z_0, v_0) = (0, 0, 0, 0)$$
 
-$$(x_f, y_f) = (1000, 1)$$
+$$(y_f, z_f) = (1000, 1)$$
 
 First, we transform the problem into our generic OCP conventions:
 
-1. **State vector:** $x = [x, y, v]^{\text{T}}$
+1. **State vector:** $x = [y, z, v]^{\text{T}}$
 2. **Control vector:** $u = [\theta]$
 3. **Time horizon:** $t_0 = 0$, $t_f$ is free (unknown)
 
@@ -115,11 +126,58 @@ Mapped OCP components:
 1. **Lagrange cost:** $L = 0$
 2. **Mayer cost:** $E = t_f$
 3. **Dynamics:** $f = [v \sin\theta, v \cos\theta, g \cos\theta]^{\text{T}}$
-4. **Event constraints:** $e = [x_0-0, y_0-0, v_0-0, x_f - 1000, y_f - 1]^{\text{T}}$ with $e_{\text{lb}} = e_{\text{ub}} = [0,0,0,0,0]^{\text{T}}$
+4. **Event constraints:** $e = [y_0-0, z_0-0, v_0-0, y_f - 1000, z_f - 1]^{\text{T}}$ with $e_{\text{lb}} = e_{\text{ub}} = [0,0,0,0,0]^{\text{T}}$
 
-Path constraints are not present for this problem.
+Path constraints are not present for this problem and can be ignored.
 
-Given below is a sample code to solve Brachistochrone problem with scaling applied via direct multiple shooting.
+1. All bounds are constants (list of float/int)
+2.
+
+```python
+    ocp_data = {}
+    # number of states and controls
+    ocp_data["nx"] = 3
+    ocp_data["nu"] = 1
+
+    syms = Syms(nx=ocp_data["nx"], nu=ocp_data["nu"])
+    t0, tf, x0, xf = syms.get_event()
+    t, x, u = syms.get_path()
+
+    # named states, boundary values and control
+    y, z, v = x[0], x[1], x[2]
+    y0, z0, v0 = x0[0], x0[1], x0[2]
+    yf, zf = xf[0], xf[1]
+    theta = u
+
+    # initial and final time
+    ocp_data["t0"] = 0
+    ocp_data["tf"] = None  # None implies free final time
+
+    # lagrange integrand and mayer objective
+    ocp_data["L"] = None  # None means zero or can be explicitly set to zero
+    ocp_data["E"] = syms.get_function("E", tf, "event")
+
+    # event constraints
+    e = cs.vcat([y0 - 0, z0 - 0, v0 - 0, yf - 1000, zf - 1])
+    ocp_data["e"] = syms.get_function("e", e, "event")
+    ocp_data["e_lb"] = [0, 0, 0, 0, 0]
+    ocp_data["e_ub"] = [0, 0, 0, 0, 0]
+
+    # dynamics
+    g = 9.8
+    f = cs.vcat([v * cs.sin(theta), v * cs.cos(theta), g * cs.cos(theta)])
+    ocp_data["f"] = syms.get_function("f", f, "path")
+
+    # scaling
+    state_scale = [1000, 160, 20]
+    ocp_data["J_s"] = 10
+    ocp_data["t_s"] = 10
+    ocp_data["x_s"] = state_scale
+    ocp_data["u_s"] = [1]
+    ocp_data["e_s"] = state_scale + state_scale[0:2]
+    ocp_data["h_s"] = None
+    ocp = Ocp(**ocp_data)
+```
 
 ```python
 import casadi as cs
@@ -141,7 +199,7 @@ def brach():
     ocp_data["nu"] = 1
     syms = Syms(nx=ocp_data["nx"], nu=ocp_data["nu"])
     t0s, tfs, x0s, xfs = syms.get_event()
-    ts, xs, us = syms.get_path()
+    ts, xs, u = syms.get_path()
 
     # initial and final time
     ocp_data["t0"] = 0
@@ -160,14 +218,14 @@ def brach():
 
     # dynamics
     g = 9.8
-    f = cs.vcat([xs[2] * cs.sin(us), xs[2] * cs.cos(us), g * cs.cos(us)])
+    f = cs.vcat([v * cs.sin(u), v * cs.cos(u), g * cs.cos(u)])
     ocp_data["f"] = syms.get_function("f", f, "path")
 
     tran_data = {}
 
     tran_data["n"] = 20
     integrator = Integrator(
-        plugin="rk4", nx=ocp_data["nx"], nu=ocp_data["nu"], path=[ts, xs, us], f=f
+        plugin="rk4", nx=ocp_data["nx"], nu=ocp_data["nu"], path=[ts, xs, u], f=f
     )
     tran_data["integrator"] = integrator
     transciption = Transcription(**tran_data)
@@ -212,7 +270,7 @@ if __name__ == "__main__":
 
 ## Prerequisites
 
-Usage of this package requires familiarity with
+uage of this package requires familiarity with
 
 1. understanding of direct methods for optimal control
 2. solving nonlinear optimization problems
@@ -231,15 +289,15 @@ For more details about problems supported, installation, examples and api refere
 1. [ally_chen.py](examples/ally_chen.py) — hen, Weifeng, and Lorenz T. Biegler. “Nested Direct Transcription Optimization for Singular Optimal Control Problems.” AIChE Journal, vol. 62, no. 10, Oct. 2016, pp. 3611–27. DOI.org (Crossref), https://doi.org/10.1002/aic.15272.
 2. [bachistochrone_v2.py](examples/bachistochrone_v2.py) — Ross, I. M., et al. “Scaling and Balancing for High-Performance Computation of Optimal Controls.” Journal of Guidance, Control, and Dynamics, vol. 41, no. 10, Oct. 2018, pp. 2086–97. DOI.org (Crossref), https://doi.org/10.2514/1.G003382.
 3. [brachistochrone.py](examples/brachistochrone.py) — Ross, I. M., et al. “Scaling and Balancing for High-Performance Computation of Optimal Controls.” Journal of Guidance, Control, and Dynamics, vol. 41, no. 10, Oct. 2018, pp. 2086–97. DOI.org (Crossref), https://doi.org/10.2514/1.G003382.
-4. [cart_costate.py](examples/cart_costate.py) — Conway, B. A., and K. M. Larson. “Collocation Versus Differential Inclusion in Direct Optimization.” Journal of Guidance, Control, and Dynamics, vol. 21, no. 5, Sept. 1998, pp. 780–85. DOI.org (Crossref), https://doi.org/10.2514/2.4306.
+4. [cart_costate.py](examples/cart_costate.py) — Conway, B. A., and K. M. Larson. “Collocation Versu Differential Incluion in Direct Optimization.” Journal of Guidance, Control, and Dynamics, vol. 21, no. 5, Sept. 1998, pp. 780–85. DOI.org (Crossref), https://doi.org/10.2514/2.4306.
 5. [container_crane.py](examples/container_crane.py) — https://archiv.ub.uni-heidelberg.de/volltextserver/24212/1/Dissertation_Bergner17.pdf
-6. [free_flying_robot.py](examples/free_flying_robot.py) — Betts, John T. Practical Methods for Optimal Control and Estimation Using Nonlinear Programming. Second, Society for Industrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
-7. [hypersensitive.py](examples/hypersensitive.py) — Betts, John T. Practical Methods for Optimal Control and Estimation Using Nonlinear Programming. Second, Society for Industrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
+6. [free_flying_robot.py](examples/free_flying_robot.py) — Betts, John T. Practical Methods for Optimal Control and Estimation uing Nonlinear Programming. Second, Society for Indutrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
+7. [hypersensitive.py](examples/hypersensitive.py) — Betts, John T. Practical Methods for Optimal Control and Estimation uing Nonlinear Programming. Second, Society for Indutrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
 8. [lee_ramirez_reactor.py](examples/lee_ramirez_reactor.py) — hen, Weifeng, and Lorenz T. Biegler. “Nested Direct Transcription Optimization for Singular Optimal Control Problems.” AIChE Journal, vol. 62, no. 10, Oct. 2016, pp. 3611–27. DOI.org (Crossref), https://doi.org/10.1002/aic.15272.
-9. [low_thrust.py](examples/low_thrust.py) — Ross, I. Michael, et al. “Low-Thrust, High-Accuracy Trajectory Optimization.” Journal of Guidance, Control, and Dynamics, vol. 30, no. 4, July 2007, pp. 921–33. DOI.org (Crossref), https://doi.org/10.2514/1.23181.
-10. [moon_lander_time_dilation.py](examples/moon_lander_time_dilation.py) — Meditch, J.. (1964). On the problem of optimal thrust programming for a lunar soft landing. IEEE Transactions on Automatic Control, 9(4), 477–484. doi:10.1109/tac.1964.1105758 https://gpops2.com/examples/moonlander.html
+9. [low_thrut.py](examples/low_thrut.py) — Ross, I. Michael, et al. “Low-Thrut, High-Accuracy Trajectory Optimization.” Journal of Guidance, Control, and Dynamics, vol. 30, no. 4, July 2007, pp. 921–33. DOI.org (Crossref), https://doi.org/10.2514/1.23181.
+10. [moon_lander_time_dilation.py](examples/moon_lander_time_dilation.py) — Meditch, J.. (1964). On the problem of optimal thrut programming for a lunar soft landing. IEEE Transactions on Automatic Control, 9(4), 477–484. doi:10.1109/tac.1964.1105758 https://gpops2.com/examples/moonlander.html
 11. [rocket.py](examples/rocket.py) — https://web.casadi.org/blog/nlp-scaling/
 12. [rocket_multiphase.py](examples/rocket_multiphase.py) — Ross, I. Michael, and Fariba Fahroo. Pseudospectral Knotting Methods for Solving Nonsmooth Optimal Control Problems. Journal of Guidance, Control, and Dynamics, vol. 27, no. 3, May 2004, pp. 397–405. DOI.org (Crossref), https://doi.org/10.2514/1.3426.
-13. [shuttle_cross_range.py](examples/shuttle_cross_range.py) — Betts, John T. Practical Methods for Optimal Control and Estimation Using Nonlinear Programming. Second, Society for Industrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
+13. [shuttle_cross_range.py](examples/shuttle_cross_range.py) — Betts, John T. Practical Methods for Optimal Control and Estimation uing Nonlinear Programming. Second, Society for Indutrial and Applied Mathematics, 2010. DOI.org (Crossref), https://doi.org/10.1137/1.9780898718577.
 
 <!-- END GENERATED REFERENCES -->
