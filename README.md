@@ -12,57 +12,110 @@ The package is indexed on PyPI and can be installed using
 pip install pytrajopt
 ```
 
-## OCP
+Pytrajopt depends on the following packages:
+
+1. casadi
+   a. Auto-diff and NLP solver interface to IPOPT
+2. numpy
+   a. Numerical data for plots
+3. scipy
+   a. Sparsity plots
+   b. Numerical ode integration via Radau
+4. matplotlib
+   a. Visualize solution from pdf
+
+Although tested on windows, it should work well on a linux and mac machine.
+
+## Tutorial
+
+### OCP
+
+Any optimal control problem can be written in the generalized form given below and pytrajopt adopts the same conventions to
+define the OCP via the `Ocp()` class.
+
+#### Variables
+
+1. $t_0,~t_f,~t$ - Initial time, final times and continuous time
+2. $x_0,~x_f,~x$ - Initial state, final state and continuous state
+3. $u$ -Continuous control input
+
+#### Objective
+
+The objective function consists of the Lagrange $L$ and Mayer $E$ term which together is known as Bolza objective.
 
 $$
 \text{min.} J= \int_{t_0}^{t_f} L(t, \boldsymbol{x}(t), \boldsymbol{u}(t)) \, dt+ E(t_0, t_f,\boldsymbol{x}_0, \boldsymbol{x}_f )
 $$
 
+Subject to the event, dynamics and path constraints.
+
+Constraint can be a equality or inequality. Single sided constraints must be posed as follows:
+
+1. $g<=0$ - $-\inf<=g<=0$
+2. $g=0$ - $0<=g<=0$
+3. $g>=0$ - $0<=g<=inf$.
+
+`Ocp()` class expects the constraints to be in double bounded form.
+
+#### Event constraint
+
+The constraints placed on the boundary variables $t_0~,t_f,~x_0,~x_f$.
+
 $$
- \boldsymbol{e}_{lb} \leq \boldsymbol{e}(t_{0}, t_{f},\boldsymbol{x}_{0}, \boldsymbol{x}_{f} ) \leq \boldsymbol{e}_{ub}
+\boldsymbol{e}_{lb} \leq \boldsymbol{e}(t_{0}, t_{f},\boldsymbol{x}_{0}, \boldsymbol{x}_{f} ) \leq \boldsymbol{e}_{ub}
 $$
+
+#### Dynamics constraint
+
+The evolution of the state and control defined by the dynamics of the system. Although a equality constraints,
+user is not required to specify any. Simply the RHS vector needs to be passed.
 
 $$
 \dot{\boldsymbol{x}}=\boldsymbol{f}(t, \boldsymbol{x}(t), \boldsymbol{u}(t))
 $$
 
+#### Path constraint
+
+Path constraints apply over the entire continuous domain $t$.
+
 $$
  \boldsymbol{h}_{lb} \leq \boldsymbol{h}(t, \boldsymbol{x}(t), \boldsymbol{u}(t)) \leq \boldsymbol{h}_{ub}
 $$
 
-## Prerequisites
+Typically the Ocp from literature or your own formulation will not follow the above syntax. Hence, its important
+to identify the constraint types and write them as double bounded constraints. Similar fashion the Lagrange,
+Mayer, dynamics, event and path constraint terms need to identified for your problem.
 
-Usage of this package requires familiarity with
+#### Example
 
-1. understanding of direct methods for optimal control
-2. solving nonlinear optimization problems
-3. symbolic manipulation of variables in CasADi
+Consider the brachistochrone example given below where the minimum-time path is computed:
 
-To simply code the OCP into pytrajopt, 1 and 2 are not important.
+$$\min t_f$$
 
-## Example
+$$\dot{x} = v \sin\theta$$
 
-$$\text{min.} t_f$$
+$$\dot{y} = v \cos\theta$$
 
-$$
-\dot{x} = v \sin \theta
-$$
+$$\dot{v} = g \cos\theta$$
 
-$$
-\dot{y} = v \cos \theta
-$$
+$$(t_0, x_0, y_0, v_0) = (0, 0, 0, 0)$$
 
-$$
-\dot{v} = g \cos \theta
-$$
+$$(x_f, y_f) = (1000, 1)$$
 
-$$
-(t_0, x_0, y_0, v_0) = (0, 0, 0, 0)
-$$
+First, we transform the problem into our generic OCP conventions:
 
-$$
-(x_f, y_f) = (1000, 1)
-$$
+1. **State vector:** $x = [x, y, v]$
+2. **Control vector:** $u = [\theta]$
+3. **Time horizon:** $t_0 = 0$, $t_f$ is free (unknown)
+
+Mapped OCP components:
+
+1. **Lagrange cost:** $L = 0$
+2. **Mayer cost:** $E = t_f$
+3. **Dynamics:** $f = [v \sin\theta,\; v \cos\theta,\; g \cos\theta]$
+4. **Event constraints:** $e = [x_0,\; y_0,\; v_0,\; x_f - 1000,\; y_f - 1]$ with $e_{\text{lb}} = e_{\text{ub}} = 0$
+
+Path constraints are not present for this problem.
 
 Given below is a sample code to solve Brachistochrone problem with scaling applied via direct multiple shooting.
 
@@ -154,6 +207,16 @@ if __name__ == "__main__":
 ```
 
 [View the Brachistochrone Solution PDF](./examples/brachistochrone_sol.pdf)
+
+## Prerequisites
+
+Usage of this package requires familiarity with
+
+1. understanding of direct methods for optimal control
+2. solving nonlinear optimization problems
+3. symbolic manipulation of variables in CasADi
+
+To simply code the OCP into pytrajopt, 1 and 2 are not important.
 
 ## Documentation
 

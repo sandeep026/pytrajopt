@@ -57,12 +57,12 @@ def brach():
 
     ocp = Ocp(**ocp_data)
 
-    integrator = Integrator(plugin="rk4", nx=ocp.nx, nu=ocp.nu, path=[ts, xs, us], f=f)
-    # cgl = -cs.hcat(
-    #    [cs.cos(k * cs.pi / disc_data["n"]) for k in range(disc_data["n"] + 1)]
-    # )
-    # disc_data['grid']=(0.5)*(1+cgl)
-    transcription = Transcription(n=20, integrator=integrator)
+    integrator = Integrator(
+        plugin="her_sim_rf", nx=ocp.nx, nu=ocp.nu, path=[ts, xs, us], f=f
+    )
+    cgl = -cs.hcat([cs.cos(k * cs.pi / 20) for k in range(20 + 1)])
+
+    transcription = Transcription(n=20, integrator=integrator, grid=(0.5) * (1 + cgl))
 
     nlp = cs.Opti()
 
