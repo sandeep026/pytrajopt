@@ -14,10 +14,10 @@ copyright = "Copyright &copy; 2026 R Sandeepkumar"
 nav = [
     { "Introduction" = "index.md" },
     { "Installation" = "installation.md" },
-    { "Single phase Optimal control problem" = "Ocp.md" },
+    { "Single phase Optimal control problem" = "ocp.md" },
     { "Direct multiple shooting and collocation" = "transcription.md" },
-    { "Discrete OCP and NLP" = "Nlp.md" },
-    { "Multi phase Optimal control problem" = "Multiphase Ocp.md" },
+    { "Discrete OCP and NLP" = "nlp.md" },
+    { "Multi phase Optimal control problem" = "multiphaseocp.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
