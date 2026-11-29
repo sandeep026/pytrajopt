@@ -13,7 +13,7 @@ copyright = "Copyright &copy; 2026 R Sandeepkumar"
 
 nav = [
     { "About" = "index.md" },
-    { "Installation" = "installation.md" },
+    { "Installation" = "Installation.md" },
     { "Single phase Optimal control problem" = "ocp.md" },
     { "Direct multiple shooting and collocation" = "transcription.md" },
     { "Discrete OCP and NLP" = "NLP.md" },
