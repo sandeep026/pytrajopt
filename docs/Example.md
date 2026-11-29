@@ -1,18 +1,20 @@
-To demonstrate how to define and solve optimal control problems with PyTrajOpt, consider the classical **Low-Thrust Orbital Transfer** problem.
-
-The problem formulation is adapted from Ross et al. (_"Low-thrust, high-accuracy trajectory optimization," Journal of Guidance, Control, and Dynamics_, 2007). The minimum time reported when solved using the Legendre-Gauss-Lobatto (LGL) pseudospectral method is **47.706** for 300 nodes.
+This benchmark problem is adapted from Ross et al. (*"Low-thrust, high-accuracy trajectory optimization," Journal of Guidance, Control, and Dynamics*, 2007). Using a Legendre-Gauss-Lobatto (LGL) pseudospectral discretization with 300 nodes, the reference minimum transfer time is **47.706** (in normalized time units).
 
 ### Problem Definition
 
-The state and control vectors for the problem are defined as
+The state and control vectors in dimensionless planar polar coordinates are defined as:
 
-$$\mathbf{x}^T = \begin{bmatrix} r & \theta & v_r & v_t \end{bmatrix}$$
+$$\mathbf{x}^{\text{T}} = \begin{bmatrix} r & \theta & v_r & v_t \end{bmatrix}, \qquad \mathbf{u}^{\text{T}} = \begin{bmatrix} u_r & u_t \end{bmatrix}$$
 
-$$\mathbf{u}^T = \begin{bmatrix} u_r & u_t \end{bmatrix}$$
+where $r$ is radial distance, $\theta$ is polar angle, $v_r$ is radial velocity, $v_t$ is transverse (tangential) velocity, and $u_r, u_t$ are the corresponding thrust acceleration components.
 
-$$ \text{Minimize} ~~ J[\mathbf{x}(\cdot), \mathbf{u}(\cdot), t_f] = t_f$$
+#### Objective Function
 
-#### System Dynamics:
+Minimize final transfer time $t_f$ (with initial time $t_0 = 0$):
+
+$$\min_{\mathbf{x}(\cdot),\, \mathbf{u}(\cdot),\, t_f} \; J\bigl[\mathbf{x}(\cdot), \mathbf{u}(\cdot), t_f\bigr] = t_f$$
+
+#### System Dynamics
 
 $$\dot{r} = v_r$$
 
@@ -22,20 +24,25 @@ $$\dot{v}_r = \frac{v_t^2}{r} - \frac{1}{r^2} + u_r$$
 
 $$\dot{v}_t = -\frac{v_r v_t}{r} + u_t$$
 
-#### Boundary Conditions & Constraints:
+#### Boundary Conditions and Control Bounds
 
-$$(r, \theta, v_r, v_t)(0) = (1, 0, 0, 1)$$
+* **Initial conditions ($t = 0$):**
+$$\bigl(r, \theta, v_r, v_t\bigr)(0) = (1, 0, 0, 1)$$
 
-$$(r, v_r, v_t)(t_f) = (4, 0, 0.5)$$
 
-$$-0.01 \le \mathbf{u} \le 0.01$$
+* **Terminal conditions ($t = t_f$):**
+$$\bigl(r, v_r, v_t\bigr)(t_f) = (4, 0, 0.5)$$
 
-_(Primal and dual solutions for this problem can be found in the accompanying [low_thrust_sol.pdf](https://github.com/sandeep026/pytrajopt/blob/main/examples/low_thrust_sol.pdf) and_
-_results of feasibility checks are provided in [low_thrust_feas.pdf](https://github.com/sandeep026/pytrajopt/blob/main/examples/low_thrust_feas.pdf)_
 
-### Usage Example (`examples/low_thrust.py`)
+* **Control limits:**
+$$-0.01 \le \mathbf{u}(t) \le 0.01 \quad \Longleftrightarrow \quad -0.01 \le u_r(t) \le 0.01, \quad -0.01 \le u_t(t) \le 0.01$$
 
-Here is how you can set up, solve, and visualize this problem using PyTrajOpt's Pydantic-backed configuration and CasADi transcription engine:
+
+
+*Primal and dual solutions for this problem are available in [low_thrust_sol.pdf](https://github.com/sandeep026/pytrajopt/blob/main/examples/low_thrust_sol.pdf), and feasibility verification results are provided in [low_thrust_feas.pdf](https://github.com/sandeep026/pytrajopt/blob/main/examples/low_thrust_feas.pdf).*
+
+
+Import all the required classes and functions from `pytrajopt`.
 
 ```python
 import casadi as cs
@@ -51,96 +58,116 @@ from pytrajopt import (
     generate_NLP,
     plot_solution,
 )
-
-def low_thrust():
-    ocp_data = {}
-    ocp_data["nx"] = 4
-    ocp_data["nu"] = 2
-
-    syms = Syms(nx=ocp_data["nx"], nu=ocp_data["nu"])
-    t0s, tfs, x0s, xfs = syms.get_event()
-    ts, xs, us = syms.get_path()
-
-    # initial and final time
-    ocp_data["t0"] = 0
-    ocp_data["tf"] = None
-
-    # mayer objective
-    ocp_data["E"] = syms.get_function("E", tfs, "event")
-
-    # event constraints
-    e = cs.vertcat(x0s - cs.DM([1, 0, 0, 1]), xfs[0] - 4, xfs[2:, :] - cs.DM([0, 0.5]))
-    ocp_data["e"] = syms.get_function("e", e, "event")
-    ocp_data["e_lb"] = [0] * 7
-    ocp_data["e_ub"] = [0] * 7
-
-    # dynamics
-    f = cs.vcat(
-        [
-            xs[2, :],
-            xs[3, :] / xs[0, :],
-            xs[3, :] ** 2 / xs[0, :] - 1 / xs[0, :] ** 2 + us[0, :],
-            -xs[2, :] * xs[3, :] / xs[0, :] + us[1, :],
-        ]
-    )
-    ocp_data["f"] = syms.get_function("f", f, "path")
-
-    n = 100
-    integrator = Integrator(
-        plugin="collocation",
-        plugin_options={
-            "interpolation_order": 1,
-            "collocation_scheme": "legendre",
-            "rootfinder": "fast_newton",
-            "number_of_finite_elements": 1,
-            "simplify": True,
-        },
-        nx=ocp_data["nx"],
-        nu=ocp_data["nu"],
-        path=[ts, xs, us],
-        f=f,
-    )
-    transcription = Transcription(n=n, integrator=integrator)
-
-    ocp_data["u_lb"] = [-0.01] * 2
-    ocp_data["u_ub"] = [0.01] * 2
-    ocp_data["tf_lb"] = [0]
-    ocp_data["tf_ub"] = [50]
-
-    ocp_data["J_s"] = [50]
-    ocp_data["t_s"] = [50]
-    ocp_data["x_s"] = [1, 10, 1e-2, 1e-1]
-    ocp_data["u_s"] = [0.01, 0.01]
-    ocp_data["e_s"] = [4, 10, 0.1, 1] + [4, 0.1, 1]
-    ocp_data["h_s"] = None
-
-    ocp = Ocp(**ocp_data)
-    nlp = cs.Opti()
-    dis_ocp = generate_NLP(ocp, nlp, transcription, DynamicMesh(scale=50))
-    nlp.solver("ipopt", {}, {"tol": 1e-5})
-
-    guess_data = {
-        "n": transcription.n,
-        "xl": [1, 0, 0, 1],
-        "xr": [4, 0, 0, 0.5],
-        "ul": [0, 0],
-        "ur": [0, 0],
-        "tl": 0,
-        "tr": 50,
-    }
-    guess = LinGuess(**guess_data)
-    guess.set_guess(dis_ocp, nlp)
-
-    sol = nlp.solve()
-
-    plot_solution(sol, dis_ocp, "low_thrust_sol")
-    check_feasibility(ocp, dis_ocp, sol, "low_thrust_feas")
-
-
-if __name__ == "__main__":
-    low_thrust()
-
 ```
+
+Define the OCP through the `Ocp()` class.
+
+```python
+ocp_data = {}
+ocp_data["nx"] = 4
+ocp_data["nu"] = 
+syms = Syms(nx=ocp_data["nx"], nu=ocp_data["nu"])
+t0s, tfs, x0s, xfs = syms.get_event()
+ts, xs, us = syms.get_path(
+# initial and final time
+ocp_data["t0"] = 0
+ocp_data["tf"] = Non
+# mayer objective
+ocp_data["E"] = syms.get_function("E", tfs, "event"
+# event constraints
+e = cs.vertcat(x0s - cs.DM([1, 0, 0, 1]), xfs[0] - 4, xfs[2:, :] - cs.DM([0, 0.5]))
+ocp_data["e"] = syms.get_function("e", e, "event")
+ocp_data["e_lb"] = [0] * 7
+ocp_data["e_ub"] = [0] * 
+# dynamics
+f = cs.vcat(
+    [
+        xs[2, :],
+        xs[3, :] / xs[0, :],
+        xs[3, :] ** 2 / xs[0, :] - 1 / xs[0, :] ** 2 + us[0, :],
+        -xs[2, :] * xs[3, :] / xs[0, :] + us[1, :],
+    ]
+)
+ocp_data["f"] = syms.get_function("f", f, "path")
+
+ocp_data["u_lb"] = [-0.01] * 2
+ocp_data["u_ub"] = [0.01] * 2
+ocp_data["tf_lb"] = [0]
+ocp_data["tf_ub"] = [50
+ocp_data["J_s"] = [50]
+ocp_data["t_s"] = [50]
+ocp_data["x_s"] = [1, 10, 1e-2, 1e-1]
+ocp_data["u_s"] = [0.01, 0.01]
+ocp_data["e_s"] = [4, 10, 0.1, 1] + [4, 0.1, 1]
+ocp_data["h_s"] = Non
+ocp = Ocp(**ocp_data)
+```
+
+Create the `casasi.Opti()` object to model the NLP. Define the number of intervals, integration method for discretization, and dynamic mesh refinement parameters. The `Integrator` class supports `casadi.integrators` and additional options are passed using the `plugin_options`. A collocation integrator using linear polynomial
+on a Legendre grid points is used. The number of integration steps per interval is 1. The `Transciption` object is responsible for constructing the defects.
+
+```python
+nlp = cs.Opti()
+
+n = 100
+integrator = Integrator(
+    plugin="collocation",
+    plugin_options={
+        "interpolation_order": 1,
+        "collocation_scheme": "legendre",
+        "rootfinder": "fast_newton",
+        "number_of_finite_elements": 1,
+        "simplify": True,
+    },
+    nx=ocp_data["nx"],
+    nu=ocp_data["nu"],
+    path=[ts, xs, us],
+    f=f,
+)
+
+transcription = Transcription(n=n, integrator=integrator
+```
+
+Use `generate_NLP()` to construct the NLP via direct methods and
+assign it to the `casadi.Opti()` instance and set the NLP solver
+as IPOPT with a tolerance of 1e-5.
+
+```python
+dis_ocp = generate_NLP(ocp, nlp, transcription, DynamicMesh(scale=50))
+nlp.solver("ipopt", {}, {"tol": 1e-5}
+```
+
+A good initial guess is required in order for IPOPT to converge.
+A linear interpolation of boundary values is used for the states and control via `LinGuess`. 
+
+```python
+guess_data = {
+    "n": transcription.n,
+    "xl": [1, 0, 0, 1],
+    "xr": [4, 0, 0, 0.5],
+    "ul": [0, 0],
+    "ur": [0, 0],
+    "tl": 0,
+    "tr": 50,
+}
+guess = LinGuess(**guess_data)
+guess.set_guess(dis_ocp, nlp)
+sol = nlp.solve()
+```
+
+Once solver converges, the solution can be visualized and verified
+for feasibility through the `plot_solution` and `check_feasibility`
+functions, which generates plots in a pdf file.
+
+The IPOPT iterations show that the solution converged to a objective of value 9.5444e-1, but this is the solution of the scaled NLP. Since we use a scaling factor of 50 for objective, for the unscaled
+problem, this translates to **47.222** which is close to **47.706**
+mentioned in the paper.
+
+```python
+plot_solution(sol, dis_ocp, "low_thrust_sol")
+check_feasibility(ocp, dis_ocp, sol, "low_thrust_feas")
+```
+
 
 > **Explore More Examples:** For complete, ready-to-run scripts covering single-phase problems (like the Brachistochrone and rocket launches) as well as complex multiphase staging problems, check out the `examples/` folder in the repository.
 
