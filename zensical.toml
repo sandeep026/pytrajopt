@@ -18,7 +18,7 @@ nav = [
     { "Direct multiple shooting and collocation" = "transcription.md" },
     { "Discrete OCP and NLP" = "NLP.md" },
     { "Multi phase Optimal control problem" = "multiphaseocp.md" },
-    { "Examples" = "examples.md" },
+    { "Examples" = "Example.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
