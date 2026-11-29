@@ -23,6 +23,7 @@ dist/
 
 # Documentation build & caches
 .cache/
+/site/
 
 # Testing & coverage
 .pytest_cache/

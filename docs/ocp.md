@@ -20,15 +20,15 @@ $$\min J = \int_{t_0}^{t_f} L\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr)
 
 The constraints are grouped into 3:
 
-1. **Event constraints** ($ \boldsymbol{e} \in \mathbb{R}^{n_e}$) (boundary conditions on $t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f$, such as initial/final states, mixed boundary terms, or time bounds):
+1. **Event constraints** ($\boldsymbol{e} \in \mathbb{R}^{n_{e}}$) (boundary conditions on $t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f$, such as initial/final states, mixed boundary terms, or time bounds):
 
 $$\boldsymbol{e}_{\text{lb}} \le \boldsymbol{e}(t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f) \le \boldsymbol{e}_{\text{ub}}$$
 
-2. **Dynamics constraints** ($ \boldsymbol{f} \in \mathbb{R}^{n_x}$) (state evolution over time):
+2. **Dynamics constraints** ($\boldsymbol{f} \in \mathbb{R}^{n_x}$) (state evolution over time):
 
 $$0 \leq \dot{\boldsymbol{x}} - \boldsymbol{f}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \leq 0$$
 
-3. **Path constraints** ($ \boldsymbol{h} \in \mathbb{R}^{n_h}$) (conditions enforced across the trajectory domain $t$):
+3. **Path constraints** ($\boldsymbol{h} \in \mathbb{R}^{n_h}$) (conditions enforced across the trajectory domain $t$):
 
 $$\boldsymbol{h}_{\text{lb}} \le \boldsymbol{h}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \le \boldsymbol{h}_{\text{ub}}$$
 
