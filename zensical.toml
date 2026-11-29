@@ -16,7 +16,7 @@ nav = [
     { "Installation" = "installation.md" },
     { "Single phase Optimal control problem" = "ocp.md" },
     { "Direct multiple shooting and collocation" = "transcription.md" },
-    { "Discrete OCP and NLP" = "nlp.md" },
+    { "Discrete OCP and NLP" = "NLP.md" },
     { "Multi phase Optimal control problem" = "multiphaseocp.md" },
 ]
 

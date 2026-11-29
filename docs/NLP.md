@@ -1,6 +1,6 @@
 ### Discrete OCP to NLP Formulation
 
-To pass the discrete OCP to a nonlinear programming (NLP) solver, the discrete times, states, controls, objective, and constraints are stacked into vectorized decision and constraint arrays.
+To pass the discrete OCP to a nonlinear programming (NLP) solver, the discrete times, states, controls, objective, and constraints are stacked into vectorized decision and constraint vector.
 
 #### Decision Vector
 
