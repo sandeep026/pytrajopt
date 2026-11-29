@@ -35,7 +35,7 @@ $$
 
 Here are the definitions using $\mathbf{p}$ for the controls and interval endpoints on step $i$ (from $t_i$ to $t_{i+1}$), with $\mathbf{f}_s$ scaled by the step duration $(t_{i+1} - t_i)$ and each equation on its own `$$ ... $$` line:
 
-The scaled ode discretization leads to same set of constraints as that of the unscaled ode. Scaling done from point of implementation in code to reuse objects.
+The scaled ode discretization leads to same set of constraints as that of the unscaled ode. Scaling is done from point of implementation in code to reuse objects.
 
 **Parameter / segment vector $\mathbf{p}$:**
 
@@ -47,27 +47,27 @@ $$\mathbf{f}_s(\tau, \mathbf{x}, \mathbf{p}) = (t_{i+1} - t_i)\,\mathbf{f}(\tau,
 
 **Forward Euler:**
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p})$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p})$$=0
 
 **Backward Euler:**
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})$$=0
 
 **Explicit Midpoint:**
 
 $$\mathbf{x}_m = \mathbf{x}_i + 0.5\,\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p})$$
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(0.5, \mathbf{x}_m, \mathbf{p})$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - \mathbf{f}_s(0.5, \mathbf{x}_m, \mathbf{p})$$=0
 
 **Trapezoidal:**
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - 0.5\bigl(\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p}) + \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})\bigr)$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - 0.5\bigl(\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p}) + \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})\bigr)$$=0
 
 **Hermite-Simpson:**
 
 $$\mathbf{x}_m = 0.5(\mathbf{x}_i + \mathbf{x}_{i+1}) + \frac{1}{8}\bigl(\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p}) - \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})\bigr)$$
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - \frac{1}{6}\bigl(\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p}) + 4\,\mathbf{f}_s(0.5, \mathbf{x}_m, \mathbf{p}) + \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})\bigr)$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - \frac{1}{6}\bigl(\mathbf{f}_s(0, \mathbf{x}_i, \mathbf{p}) + 4\,\mathbf{f}_s(0.5, \mathbf{x}_m, \mathbf{p}) + \mathbf{f}_s(1, \mathbf{x}_{i+1}, \mathbf{p})\bigr)$$=0
 
 **RK4:**
 
@@ -79,4 +79,4 @@ $$\mathbf{k}_3 = \mathbf{f}_s\!\left(0.5, \mathbf{x}_i + 0.5\,\mathbf{k}_2, \mat
 
 $$\mathbf{k}_4 = \mathbf{f}_s(1, \mathbf{x}_i + \mathbf{k}_3, \mathbf{p})$$
 
-$$\mathbf{x}_{i+1} - \mathbf{x}_i - \frac{1}{6}\bigl(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\bigr)$$
+$$\mathbf{x}_{i+1} - \mathbf{x}_i - \frac{1}{6}\bigl(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\bigr)$$=0
