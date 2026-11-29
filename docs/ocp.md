@@ -1,60 +1,51 @@
-*Note: `pytrajopt` borrows the OCP notation from the DIDO package*
+*Note: `pytrajopt` borrows its optimal control problem (OCP) notation from the DIDO package.*
 
 ### Variables
 
-A continuous-time OCP in is defined over the following variables:
+A continuous-time OCP is defined over the following variables:
 
 - **Time:** Initial time $t_0 \in \mathbb{R}^{+}$, final time $t_f \in \mathbb{R}^{+}$, and continuous time $t \in [t_0, t_f]$.
 - **States:** Initial state $\boldsymbol{x}_0 \in \mathbb{R}^{n_x}$, final state $\boldsymbol{x}_f \in \mathbb{R}^{n_x}$, and continuous state vector $\boldsymbol{x}(t) \in \mathbb{R}^{n_x}$.
 - **Controls:** Continuous control input vector $\boldsymbol{u}(t) \in \mathbb{R}^{n_u}$.
 
-where $n_x$ and $n_u$ are number of state and control inputs.
+where $n_x$ and $n_u$ are the number of state and control variables, respectively.
 
 ### Objective Function (Bolza Form)
 
-Minimize the combined running (Lagrange $(L \in \mathbb{R})$) and boundary (Mayer $(E \in \mathbb{R})$) cost:
+Minimize the combined running (Lagrange $L \in \mathbb{R}$) and boundary (Mayer $E \in \mathbb{R}$) cost:
 
 $$\min J = \int_{t_0}^{t_f} L\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr)\,dt + E(t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f)$$
 
 ### Constraints
 
-The constraints are grouped into 3:
+The constraints are grouped into four categories:
 
-1. **Event constraints** ($\boldsymbol{e} \in \mathbb{R}^{n_{e}}$) (boundary conditions on $t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f$, such as initial/final states, mixed boundary terms, or time bounds):
+1. **Event constraints** ($\boldsymbol{e} \in \mathbb{R}^{n_e}$): Boundary conditions on $t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f$, such as initial or final states, mixed boundary terms, or time conditions:
 
-$$\boldsymbol{e}_{\text{lb}} \le \boldsymbol{e}(t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f) \le \boldsymbol{e}_{\text{ub}}$$
+   $$\boldsymbol{e}_{\text{lb}} \le \boldsymbol{e}(t_0, t_f, \boldsymbol{x}_0, \boldsymbol{x}_f) \le \boldsymbol{e}_{\text{ub}}$$
 
-2. **Dynamics constraints** ($\boldsymbol{f} \in \mathbb{R}^{n_x}$) (state evolution over time):
+2. **Dynamics constraints** ($\boldsymbol{f} \in \mathbb{R}^{n_x}$): State evolution over time:
 
-$$0 \leq \dot{\boldsymbol{x}} - \boldsymbol{f}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \leq 0$$
+   $$0 \le \dot{\boldsymbol{x}}(t) - \boldsymbol{f}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \le 0$$
 
-3. **Path constraints** ($\boldsymbol{h} \in \mathbb{R}^{n_h}$) (conditions enforced across the trajectory domain $t$):
+3. **Path constraints** ($\boldsymbol{h} \in \mathbb{R}^{n_h}$): Conditions enforced across the trajectory domain $t \in [t_0, t_f]$:
 
-$$\boldsymbol{h}_{\text{lb}} \le \boldsymbol{h}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \le \boldsymbol{h}_{\text{ub}}$$
+   $$\boldsymbol{h}_{\text{lb}} \le \boldsymbol{h}\bigl(t, \boldsymbol{x}(t), \boldsymbol{u}(t)\bigr) \le \boldsymbol{h}_{\text{ub}}$$
 
-4. **Simple bounds** (pure constraints on the variables):
+4. **Simple bounds:** Direct box bounds on the decision variables:
 
-$$
-t_{0_{lb}} \leq t_0 \leq t_{0_{ub}}
-$$
+   $$t_{0,\text{lb}} \le t_0 \le t_{0,\text{ub}}$$
 
-$$
-t_{f_{lb}} \leq t_f \leq t_{f_{ub}}
-$$
+   $$t_{f,\text{lb}} \le t_f \le t_{f,\text{ub}}$$
 
-$$
-x_{lb} \leq \boldsymbol{x} \leq x_{ub}
-$$
+   $$\boldsymbol{x}_{\text{lb}} \le \boldsymbol{x}(t) \le \boldsymbol{x}_{\text{ub}}$$
 
-$$
-u_{lb} \leq \boldsymbol{u} \leq u_{ub}
-$$
+   $$\boldsymbol{u}_{\text{lb}} \le \boldsymbol{u}(t) \le \boldsymbol{u}_{\text{ub}}$$
 
+Problems in the literature often write mixed equalities and one-sided inequalities. Equivalently, they can be expressed in **double-bounded** form as shown below:
 
-Problems in literature often use mixed equalities and one-sided inequalities. Equivalently they can be written in **double-bounded** form as shown in table.
-
-| Constraint Condition | Double-Bounded Form   |
-| -------------------- | --------------------- |
-| $g \le 0$            | $-\infty \le g \le 0$ |
-| $g = 0$              | $0 \le g \le 0$       |
-| $g \ge 0$            | $0 \le g \le \infty$  |
+| Constraint Condition | Double-Bounded Form |
+| -------------------- | ------------------- |
+| $g \le 0$ | $-\infty \le g \le 0$ |
+| $g = 0$ | $0 \le g \le 0$ |
+| $g \ge 0$ | $0 \le g \le \infty$ |
