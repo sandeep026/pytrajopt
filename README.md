@@ -4,7 +4,7 @@
 
 ## PyTrajOpt
 
-**PyTrajOpt** (Python-based Trajectory Optimization) is a modern Python framework for solving complex optimal control problems (OCPs). Powered by CasADi for high-performance symbolic differentiation and Pydantic for strict runtime configuration validation, it supports both single-phase and multiphase formulations via multiple shooting and direct collocation. Beyond solving the problem, PyTrajOpt estimates state costates—helpful for optimality verification and indirect-method insight—and performs rigorous feasibility checks to ensure the reliability of your generated solutions. It also provides built-in utilities that reduce the burden of solving the discrete OCP and eliminate boilerplate code.
+**PyTrajOpt** (Python-based Trajectory Optimization) is a modern Python framework for solving complex optimal control problems (OCPs). Powered by CasADi for high-performance symbolic differentiation and Pydantic for strict runtime configuration validation, it supports both single-phase and multiphase formulations via multiple shooting and direct collocation. Beyond solving the problem, PyTrajOpt estimates state costates—helpful for optimality verification and indirect-method insight and performs feasibility checks to ensure the reliability of your generated solutions. It also provides built-in utilities that reduce the burden of solving the discrete OCP and eliminate boilerplate code.
 
 ## Installation
 
@@ -12,7 +12,6 @@
 
 ```shell
 pip install pytrajopt
-
 ```
 
 ### Dependencies
