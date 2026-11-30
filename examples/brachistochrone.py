@@ -57,14 +57,12 @@ def brach():
 
     ocp = Ocp(**ocp_data)
 
+    nlp = cs.Opti()
     integrator = Integrator(
         plugin="her_sim_rf", nx=ocp.nx, nu=ocp.nu, path=[ts, xs, us], f=f
     )
     cgl = -cs.hcat([cs.cos(k * cs.pi / 20) for k in range(20 + 1)])
-
     transcription = Transcription(n=20, integrator=integrator, grid=(0.5) * (1 + cgl))
-
-    nlp = cs.Opti()
 
     dis_ocp = generate_NLP(ocp, nlp, transcription)
     nlp.solver("ipopt")
