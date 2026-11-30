@@ -25,7 +25,7 @@ class Expression(BaseModel):
     a scalar.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     L: cs.SX | None = None
     E: cs.SX | None = None
     f: cs.SX | None = None
@@ -54,7 +54,7 @@ class Syms(BaseModel):
     expressions to functions.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     nx: PositiveInt
     nu: PositiveInt
     _event: list[cs.SX] = PrivateAttr(default_factory=list)
@@ -143,7 +143,7 @@ class Syms(BaseModel):
 
     def collect_expression(self, data) -> None:
         """
-        store the expressions provided by the user
+        store the expressions provided
         """
         if self._exps is not None:
             print("Overwriting previous expressions")

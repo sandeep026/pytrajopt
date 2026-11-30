@@ -15,7 +15,9 @@ class Ocp(BaseModel):
     Model the optimal control problem
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True, extra="forbid", frozen=False
+    )
     # dimensions of state control and discretization intervals
     nx: PositiveInt
     nu: PositiveInt
@@ -599,7 +601,7 @@ class DisOcp(BaseModel):
     Shapes checked post creation to ensure transcription was done right
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     t: cs.MX | cs.DM
     t0: cs.MX | cs.DM | float | int
     tf: cs.MX | cs.DM | float | int

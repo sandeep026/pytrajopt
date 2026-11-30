@@ -25,6 +25,7 @@ class DynamicMesh(BaseModel):
     in the NLP
     """
 
+    model_config = ConfigDict(frozen=True)
     scale: float = 1  # >0
     offset: float = 0
     k1: float = 0.1  # >0
@@ -55,7 +56,7 @@ class Integrator(BaseModel):
     """
 
     # provides access to casadi integrators
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     plugin: Literal[
         "cvodes",
         "collocation",
@@ -219,7 +220,9 @@ class Transcription(BaseModel):
     A fixed custom normalized grid (0,1) can be passed
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True, extra="forbid", frozen=False
+    )
     n: PositiveInt
     integrator: Integrator
     grid: cs.DM | None = None

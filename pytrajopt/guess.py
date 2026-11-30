@@ -23,7 +23,7 @@ class LinGuess(BaseModel):
     guess for time enforced to be positive
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     n: PositiveInt
     xl: list[float | int]
     xr: list[float | int]
@@ -111,7 +111,7 @@ class CusGuess(BaseModel):
     positivity of time guess enforced
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
     n: PositiveInt
     Xg: cs.DM | None = None
     Ug: cs.DM | None = None

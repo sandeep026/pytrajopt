@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy.sparse as sp
 from matplotlib.backends.backend_pdf import PdfPages
+from pydantic import ConfigDict, validate_call
 from scipy.integrate import solve_ivp
 from scipy.interpolate import make_interp_spline
 
@@ -62,7 +63,7 @@ def cubic_spline_interp(t: np.ndarray, X: np.ndarray):
     return cubic
 
 
-# @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def plotting(t: np.ndarray, var: np.ndarray, name: str, pdf: PdfPages):
     """
     sets up formatting of the plot
@@ -94,7 +95,7 @@ def plotting(t: np.ndarray, var: np.ndarray, name: str, pdf: PdfPages):
     plt.close()
 
 
-# @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def plot_solution(sol: cs.OptiSol, dis_ocp: DisOcp, name: str = "solution"):
     """
     compute the numerical value of the discrete state,
@@ -206,7 +207,7 @@ def check_feasibility(
             plt.close()
 
 
-# @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def plot_sparsity(
     nlp: cs.Opti, filename: str = "sparsity", raster_threshold: int = 50000
 ):
@@ -238,8 +239,8 @@ def plot_sparsity(
     plt.close(fig)
 
 
-# @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
-def plot_solution_all_phase(dis_ocps: list, sol: cs.OptiSol, name: str = "all"):
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True))
+def plot_solution_all_phase(dis_ocps: list[DisOcp], sol: cs.OptiSol, name: str = "all"):
     """
     If problem is multiphase, plots the states and controls
     of all phases (if shared same states and contros)
