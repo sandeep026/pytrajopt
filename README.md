@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/sandeep026/pytrajopt/blob/main/pytrajopt.png" alt="Alt text" width="1000">
+  <img src="https://raw.githubusercontent.com/sandeep026/pytrajopt/main/pytrajopt.png" alt="Alt text" width="1000">
 </p>
 
 ## PyTrajOpt
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     brach()
 ```
 
-[View the Brachistochrone Solution PDF](<[./examples/brachistochrone_sol.pdf](https://github.com/sandeep026/pytrajopt/blob/main/examples/brachistochrone_sol.pdf)>)
+[View the Brachistochrone Solution PDF](https://github.com/sandeep026/pytrajopt/blob/main/examples/brachistochrone_sol.pdf)
 
 ## Prerequisites
 

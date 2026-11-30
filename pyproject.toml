@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pytrajopt"
-version = "0.1.4"
+version = "0.1.5"
 description = "A minimal python package to solve multiphase and single phase optimal control problems using direct multiple shooting and collocation."
 authors = ["R Sandeepkumar"]
 license = "LGPL-3.0-only"
